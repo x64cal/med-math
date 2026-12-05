@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Med Math Trainer</title>
+<meta name="description" content="Practice EMS and nursing dosage math: IV drip rates, mL/hr, weight-based doses, volume to draw, and mcg/kg/min drips. Generated practice problems, live calculators, and the formulas. Free and open source.">
+<meta name="theme-color" content="#0a1016">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230a1016'/%3E%3Cpath d='M6 8h12M6 12h12M6 16h6' stroke='%234fe3cf' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{
+    --bg:#0a1016; --panel:#111c24; --panel2:#15242e; --line:#223542;
+    --ink:#e8f1f4; --dim:#8aa0ab; --cyan:#4fe3cf; --lime:#9bec5a; --amber:#f5b445; --red:#ff5a4d;
+    --disp:"Space Grotesk",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--disp);
+    background-image:radial-gradient(circle at 50% -10%,rgba(79,227,207,.07),transparent 55%);min-height:100vh}
+  .wrap{max-width:720px;margin:0 auto;padding:clamp(16px,4vw,32px) clamp(14px,4vw,26px) 80px}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+  h1{font-size:clamp(1.4rem,4vw,1.95rem);font-weight:600;letter-spacing:-.02em;margin:0;display:flex;align-items:center;gap:10px}
+  h1 svg{width:28px;height:28px;color:var(--cyan)}
+  .sub{color:var(--dim);margin:0 0 18px;font-size:.98rem}
+  .seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);padding:3px;border-radius:11px;gap:3px}
+  .seg button{appearance:none;border:0;background:transparent;color:var(--dim);font:600 .82rem var(--mono);text-transform:uppercase;letter-spacing:.04em;padding:8px 13px;border-radius:8px;cursor:pointer;transition:.12s}
+  .seg button[aria-pressed=true]{background:var(--cyan);color:#061018}
+  .types{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .ty{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--dim);font:600 .8rem var(--disp);padding:6px 13px;border-radius:999px;cursor:pointer;transition:.12s}
+  .ty[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:#061018}
+  .scoreline{display:flex;align-items:center;gap:16px;font-family:var(--mono);font-size:.85rem;color:var(--dim);margin-bottom:16px;flex-wrap:wrap}
+  .scoreline b{color:var(--cyan);font-weight:600}
+  .card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:20px}
+  .kind{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--cyan);margin-bottom:10px}
+  .prompt{font-size:1.18rem;font-weight:500;line-height:1.5;margin-bottom:18px}
+  .ansrow{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+  input[type=number]{flex:1;min-width:120px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;color:var(--ink);font:600 1.1rem var(--mono);padding:13px 15px;outline:none}
+  input[type=number]:focus{border-color:var(--cyan)}
+  .unit{display:flex;align-items:center;font-family:var(--mono);color:var(--dim);font-size:.92rem;padding:0 4px}
+  .btn{appearance:none;border:0;background:var(--cyan);color:#061018;font:700 1rem var(--disp);padding:13px 22px;border-radius:12px;cursor:pointer}
+  .btn.ghost{background:var(--panel);border:1px solid var(--line);color:var(--ink)}
+  .btn.ghost:hover{border-color:var(--cyan)}
+  .result{margin-top:16px;border-radius:12px;padding:14px 16px;font-size:1rem}
+  .result.good{border:1px solid var(--lime);background:rgba(155,236,90,.1);color:var(--lime)}
+  .result.bad{border:1px solid var(--red);background:rgba(255,90,77,.1);color:var(--red)}
+  .steps{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:14px 16px}
+  .steps h4{margin:0 0 8px;font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+  .steps ol{margin:0;padding-left:20px}
+  .steps li{margin:5px 0;font-size:.95rem}
+  .steps .fin{color:var(--lime);font-weight:600}
+  .actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  /* calculators */
+  .calc{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px 18px;margin-bottom:14px}
+  .calc h3{margin:0 0 4px;font-size:1.08rem}
+  .calc .ci{font-size:.86rem;color:var(--dim);margin:0 0 12px}
+  .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:460px){.cgrid{grid-template-columns:1fr}}
+  .cfield label{display:block;font-family:var(--mono);font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);margin:0 0 4px}
+  .cfield input,.cfield select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--ink);font:600 .98rem var(--mono);padding:9px 11px;outline:none}
+  .cfield input:focus,.cfield select:focus{border-color:var(--cyan)}
+  .cout{margin-top:12px;font-family:var(--mono);font-size:1.1rem;color:var(--cyan);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:11px 13px}
+  .cout b{color:var(--lime);font-weight:600}
+  /* formulas */
+  .fcard{border:1px solid var(--line);border-radius:13px;background:var(--panel);padding:15px 17px;margin-bottom:12px;border-left:3px solid var(--cyan)}
+  .fcard h3{margin:0 0 6px;font-size:1.05rem}
+  .fcard .eq{font-family:var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:.92rem;color:var(--cyan);margin:6px 0}
+  .fcard p{margin:6px 0 0;font-size:.9rem;color:var(--dim)}
+  footer{margin-top:40px;text-align:center;font-family:var(--mono);font-size:.76rem;color:var(--dim);line-height:1.7}
+  .disclaimer{margin-top:10px;font-size:.72rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 8h12M6 12h12M6 16h6"/></svg>Med Math Trainer</h1>
+    <div class="seg" role="tablist">
+      <button type="button" id="m-practice" aria-pressed="true">Practice</button>
+      <button type="button" id="m-calc" aria-pressed="false">Calculators</button>
+      <button type="button" id="m-form" aria-pressed="false">Formulas</button>
+    </div>
+  </header>
+  <p class="sub">Dosage and drip math for EMS and nursing. Drill problems, or use the live calculators.</p>
+
+  <section id="practice">
+    <div class="types" id="types"></div>
+    <div class="scoreline">
+      <span>Correct <b id="sc-right">0</b>/<span id="sc-total">0</span></span>
+      <span>Streak <b id="sc-streak">0</b> 🔥</span>
+      <span id="sc-pct"></span>
+    </div>
+    <div class="card">
+      <div class="kind" id="p-kind"></div>
+      <div class="prompt" id="p-prompt"></div>
+      <div class="ansrow">
+        <input type="number" id="p-input" inputmode="decimal" step="any" placeholder="Your answer" autocomplete="off">
+        <span class="unit" id="p-unit"></span>
+        <button type="button" class="btn" id="p-check">Check</button>
+      </div>
+      <div id="p-result"></div>
+      <div class="actions">
+        <button type="button" class="btn ghost" id="p-steps">Show steps</button>
+        <button type="button" class="btn ghost" id="p-new">New problem →</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="calc" hidden></section>
+  <section id="form" hidden></section>
+
+  <footer>
+    <div>A free study tool. Open source, works offline, nothing is tracked.</div>
+    <div class="disclaimer">For practicing the math only. Always double-check doses against your protocols and a second provider. Not for clinical use.</div>
+  </footer>
+</div>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const ri = (lo,hi,step=1) => { const n=Math.floor((hi-lo)/step)+1; return lo+step*Math.floor(Math.random()*n); };
+  const pick = a => a[Math.floor(Math.random()*a.length)];
+  const round = (x,d=0)=>{ const f=10**d; return Math.round(x*f)/f; };
+
+  /* ---------- problem generators ---------- */
+  // each returns { kind, prompt, ans, unit, dp (decimals), steps[] }
+  const GEN = {
+    drip(){
+      const V = pick([250,500,1000]), gf = pick([10,15,20,60]), hr = pick([1,2,3,4,6,8]);
+      const min = hr*60, ans = round(V*gf/min);
+      return { kind:"IV drip rate", unit:"gtt/min", dp:0,
+        prompt:`Infuse ${V} mL over ${hr} hour${hr>1?"s":""} using a ${gf} gtt/mL set. What is the drip rate in gtt/min?`,
+        ans, steps:[`Convert time to minutes: ${hr} h × 60 = ${min} min.`,
+          `Formula: gtt/min = (volume × drop factor) ÷ time in minutes.`,
+          `= (${V} × ${gf}) ÷ ${min} = ${V*gf} ÷ ${min}.`,
+          `≈ ${ans} gtt/min.`] };
+    },
+    mlhr(){
+      const hr = pick([2,3,4,5,6,8,10,12]), rate = pick([50,75,80,100,125,150]);
+      const V = rate*hr, ans = round(V/hr);
+      return { kind:"Infusion rate", unit:"mL/hr", dp:0,
+        prompt:`Infuse ${V} mL over ${hr} hours. What rate in mL/hr?`,
+        ans, steps:[`Formula: mL/hr = total volume ÷ hours.`,`= ${V} ÷ ${hr} = ${ans} mL/hr.`] };
+    },
+    dose(){
+      const useLb = Math.random()<0.5, perKg = pick([0.01,0.1,0.5,1,2,5,10]);
+      const kg = pick([60,70,75,80,90,100]), lb = round(kg*2.2);
+      const ans = round(kg*perKg,2);
+      const wline = useLb ? `A patient weighs ${lb} lb` : `A patient weighs ${kg} kg`;
+      const steps = [];
+      if(useLb) steps.push(`Convert lb to kg: ${lb} ÷ 2.2 ≈ ${kg} kg.`);
+      steps.push(`Formula: total dose = weight (kg) × dose per kg.`);
+      steps.push(`= ${kg} × ${perKg} = ${ans} mg.`);
+      return { kind:"Weight-based dose", unit:"mg", dp:2,
+        prompt:`${wline}. The order is ${perKg} mg/kg. What is the total dose in mg?`, ans, steps };
+    },
+    draw(){
+      const conc = pick([1,2,4,5,10,50,100]), mult = pick([0.5,1,1.5,2,3]);
+      const ordered = round(conc*mult,2), ans = round(ordered/conc,2);
+      return { kind:"Volume to draw", unit:"mL", dp:2,
+        prompt:`You need to give ${ordered} mg. The vial is labeled ${conc} mg/mL. How many mL do you draw up?`,
+        ans, steps:[`Formula: volume = ordered dose ÷ concentration.`,
+          `= ${ordered} ÷ ${conc} = ${ans} mL.`] };
+    },
+    mcgkgmin(){
+      // classic pressor drip: bag mg in mL -> mcg/mL; mL/hr = dose*wt*60 / (mcg/mL)
+      const mg = pick([200,400,800]), bagML = pick([250,500]);
+      const kg = pick([70,80,90,100]), d = pick([5,10,15,20]);
+      const mcgPerML = mg*1000/bagML;
+      const ans = round(d*kg*60/mcgPerML,1);
+      return { kind:"mcg/kg/min drip", unit:"mL/hr", dp:1,
+        prompt:`A drip has ${mg} mg in ${bagML} mL. Your ${kg} kg patient needs ${d} mcg/kg/min. Set the pump to how many mL/hr?`,
+        ans, steps:[`Bag concentration: ${mg} mg = ${mg*1000} mcg in ${bagML} mL → ${round(mcgPerML)} mcg/mL.`,
+          `Dose per minute: ${d} mcg/kg/min × ${kg} kg = ${d*kg} mcg/min.`,
+          `Per hour: ${d*kg} × 60 = ${d*kg*60} mcg/hr.`,
+          `mL/hr = ${d*kg*60} ÷ ${round(mcgPerML)} ≈ ${ans} mL/hr.`] };
+    }
+  };
+  const TYPES = [
+    ["all","Mixed"],["drip","Drip rate"],["mlhr","mL/hr"],["dose","Weight dose"],["draw","Volume to draw"],["mcgkgmin","mcg/kg/min"]
+  ];
+  let ptype="all", cur=null, right=0, total=0, streak=0, shown=false;
+  function newProblem(){
+    const key = ptype==="all" ? pick(Object.keys(GEN)) : ptype;
+    cur = GEN[key](); shown=false;
+    $("p-kind").textContent = cur.kind;
+    $("p-prompt").textContent = cur.prompt;
+    $("p-unit").textContent = cur.unit;
+    $("p-input").value=""; $("p-result").innerHTML="";
+    $("p-input").focus();
+  }
+  function tolFor(c){ return Math.max(Math.abs(c.ans)*0.02, c.dp>0?0.1:0.5); }
+  function check(){
+    if(!cur) return;
+    const v = parseFloat($("p-input").value);
+    if(Number.isNaN(v)){ $("p-result").innerHTML=`<div class="result bad">Type a number first.</div>`; return; }
+    total++;
+    const ok = Math.abs(v - cur.ans) <= tolFor(cur);
+    if(ok){ right++; streak++; } else streak=0;
+    $("sc-right").textContent=right; $("sc-total").textContent=total; $("sc-streak").textContent=streak;
+    $("sc-pct").textContent = total ? Math.round(right/total*100)+"%" : "";
+    const ansStr = cur.ans.toFixed(cur.dp) + " " + cur.unit;
+    $("p-result").innerHTML = ok
+      ? `<div class="result good">✓ Correct. ${ansStr}.</div>`
+      : `<div class="result bad">✗ Not quite. The answer is <b>${ansStr}</b>.</div>`;
+    if(!ok) showSteps();
+  }
+  function showSteps(){
+    if(!cur || shown) return; shown=true;
+    const li = cur.steps.map((s,i)=>`<li class="${i===cur.steps.length-1?'fin':''}">${s}</li>`).join("");
+    $("p-result").insertAdjacentHTML("beforeend", `<div class="steps"><h4>Worked solution</h4><ol>${li}</ol></div>`);
+  }
+  $("p-check").addEventListener("click", check);
+  $("p-input").addEventListener("keydown", e=>{ if(e.key==="Enter") check(); });
+  $("p-steps").addEventListener("click", showSteps);
+  $("p-new").addEventListener("click", newProblem);
+  function renderTypes(){
+    $("types").innerHTML = TYPES.map(([k,n])=>`<button type="button" class="ty" data-t="${k}" aria-pressed="${k===ptype}">${n}</button>`).join("");
+  }
+  $("types").addEventListener("click", e=>{ const b=e.target.closest(".ty"); if(!b) return; ptype=b.dataset.t; renderTypes(); newProblem(); });
+
+  /* ---------- live calculators ---------- */
+  const CALCS = [
+    { id:"c-drip", title:"IV drip rate (gtt/min)", info:"gtt/min = (volume × drop factor) ÷ minutes",
+      fields:[["v","Volume (mL)",500],["t","Time (min)",60],["g","Drop factor (gtt/mL)",15]],
+      calc:(x)=> x.v&&x.t&&x.g ? `<b>${round(x.v*x.g/x.t)}</b> gtt/min` : "Enter all three values" },
+    { id:"c-mlhr", title:"Infusion rate (mL/hr)", info:"mL/hr = volume ÷ hours",
+      fields:[["v","Volume (mL)",1000],["h","Time (hours)",8]],
+      calc:(x)=> x.v&&x.h ? `<b>${round(x.v/x.h)}</b> mL/hr` : "Enter volume and hours" },
+    { id:"c-dose", title:"Weight-based dose", info:"dose = weight (kg) × mg/kg",
+      fields:[["w","Weight (kg)",80],["d","Dose (mg/kg)",1]],
+      calc:(x)=> x.w&&x.d ? `<b>${round(x.w*x.d,2)}</b> mg total` : "Enter weight and dose" },
+    { id:"c-draw", title:"Volume to draw", info:"mL = ordered dose ÷ concentration",
+      fields:[["o","Ordered dose (mg)",50],["c","Concentration (mg/mL)",10]],
+      calc:(x)=> x.o&&x.c ? `<b>${round(x.o/x.c,2)}</b> mL` : "Enter dose and concentration" },
+    { id:"c-mcg", title:"mcg/kg/min → mL/hr", info:"mL/hr = (dose × kg × 60) ÷ (mcg per mL)",
+      fields:[["mg","Drug in bag (mg)",400],["bag","Bag volume (mL)",250],["w","Weight (kg)",80],["d","Dose (mcg/kg/min)",10]],
+      calc:(x)=> x.mg&&x.bag&&x.w&&x.d ? `<b>${round(x.d*x.w*60/(x.mg*1000/x.bag),1)}</b> mL/hr` : "Enter all four values" },
+    { id:"c-wt", title:"Weight: lb ↔ kg", info:"kg = lb ÷ 2.2",
+      fields:[["lb","Weight (lb)",176]],
+      calc:(x)=> x.lb ? `<b>${round(x.lb/2.2,1)}</b> kg` : "Enter pounds" }
+  ];
+  function buildCalcs(){
+    $("calc").innerHTML = CALCS.map(c=>`<div class="calc"><h3>${c.title}</h3><p class="ci">${c.info}</p>
+      <div class="cgrid">${c.fields.map(([k,l,ph])=>`<div class="cfield"><label>${l}</label><input type="number" inputmode="decimal" step="any" data-c="${c.id}" data-k="${k}" placeholder="${ph}"></div>`).join("")}</div>
+      <div class="cout" id="${c.id}-out">Enter values</div></div>`).join("");
+    $("calc").addEventListener("input", e=>{
+      const inp=e.target.closest("input[data-c]"); if(!inp) return;
+      const c=CALCS.find(x=>x.id===inp.dataset.c);
+      const vals={}; document.querySelectorAll(`input[data-c="${c.id}"]`).forEach(i=>{ const n=parseFloat(i.value); if(!Number.isNaN(n)) vals[i.dataset.k]=n; });
+      $(c.id+"-out").innerHTML = c.calc(vals);
+    });
+  }
+
+  /* ---------- formulas ---------- */
+  const FORMULAS = [
+    ["IV drip rate","gtt/min = (volume mL × drop factor gtt/mL) ÷ time in minutes","Drop factors: 10, 15, 20 (macro) or 60 (micro) gtt/mL. Convert hours to minutes first."],
+    ["Infusion pump rate","mL/hr = total volume (mL) ÷ time (hours)","What you set an IV pump to."],
+    ["Weight-based dose","total dose = weight (kg) × dose (mg/kg)","Convert pounds to kg first: kg = lb ÷ 2.2."],
+    ["Volume to draw","volume (mL) = ordered dose ÷ concentration (per mL)","\"Desired over have\": want ÷ got × the volume it's in."],
+    ["mcg/kg/min drip","mL/hr = (dose mcg/kg/min × weight kg × 60) ÷ concentration (mcg/mL)","Bag concentration: (mg in bag × 1000) ÷ mL in bag = mcg/mL."],
+    ["Weight conversion","kg = lb ÷ 2.2   (lb = kg × 2.2)","Dosing is almost always in kg."]
+  ];
+  function buildForm(){
+    $("form").innerHTML = FORMULAS.map(([t,eq,p])=>`<div class="fcard"><h3>${t}</h3><div class="eq">${eq}</div><p>${p}</p></div>`).join("");
+  }
+
+  /* ---------- mode switch ---------- */
+  let calcBuilt=false, formBuilt=false;
+  function setMode(m){
+    $("m-practice").setAttribute("aria-pressed", String(m==="practice"));
+    $("m-calc").setAttribute("aria-pressed", String(m==="calc"));
+    $("m-form").setAttribute("aria-pressed", String(m==="form"));
+    $("practice").hidden=m!=="practice"; $("calc").hidden=m!=="calc"; $("form").hidden=m!=="form";
+    if(m==="calc"&&!calcBuilt){ buildCalcs(); calcBuilt=true; }
+    if(m==="form"&&!formBuilt){ buildForm(); formBuilt=true; }
+    window.scrollTo(0,0);
+  }
+  $("m-practice").addEventListener("click", ()=>setMode("practice"));
+  $("m-calc").addEventListener("click", ()=>setMode("calc"));
+  $("m-form").addEventListener("click", ()=>setMode("form"));
+
+  renderTypes();
+  newProblem();
+}
+</script>
+</body>
+</html>
