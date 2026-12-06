@@ -142,7 +142,10 @@
       const V = pick([250,500,1000]), gf = pick([10,15,20,60]), hr = pick([1,2,3,4,6,8]);
       const min = hr*60, ans = round(V*gf/min);
       return { kind:"IV drip rate", unit:"gtt/min", dp:0,
-        prompt:`Infuse ${V} mL over ${hr} hour${hr>1?"s":""} using a ${gf} gtt/mL set. What is the drip rate in gtt/min?`,
+        prompt:pick([`Infuse ${V} mL over ${hr} hour${hr>1?"s":""} using a ${gf} gtt/mL set. What is the drip rate in gtt/min?`,
+          `You're running ${V} mL of NS over ${hr} hour${hr>1?"s":""} on a ${gf} gtt/mL set. How many drops per minute?`,
+          `Order: ${V} mL over ${hr} hr. Your tubing is ${gf} gtt/mL. Set the drip to how many gtt/min?`,
+          `A ${gf} gtt/mL administration set needs to deliver ${V} mL in ${hr} hour${hr>1?"s":""}. What's the drip rate (gtt/min)?`]),
         ans, steps:[`Convert time to minutes: ${hr} h × 60 = ${min} min.`,
           `Formula: gtt/min = (volume × drop factor) ÷ time in minutes.`,
           `= (${V} × ${gf}) ÷ ${min} = ${V*gf} ÷ ${min}.`,
@@ -152,7 +155,10 @@
       const hr = pick([2,3,4,5,6,8,10,12]), rate = pick([50,75,80,100,125,150]);
       const V = rate*hr, ans = round(V/hr);
       return { kind:"Infusion rate", unit:"mL/hr", dp:0,
-        prompt:`Infuse ${V} mL over ${hr} hours. What rate in mL/hr?`,
+        prompt:pick([`Infuse ${V} mL over ${hr} hours. What rate in mL/hr?`,
+          `The order is ${V} mL over ${hr} hours. What do you set the pump to, in mL/hr?`,
+          `${V} mL needs to run in over ${hr} hours. How many mL per hour is that?`,
+          `You have ${hr} hours to infuse ${V} mL. What's the hourly rate (mL/hr)?`]),
         ans, steps:[`Formula: mL/hr = total volume ÷ hours.`,`= ${V} ÷ ${hr} = ${ans} mL/hr.`] };
     },
     dose(){
@@ -165,13 +171,18 @@
       steps.push(`Formula: total dose = weight (kg) × dose per kg.`);
       steps.push(`= ${kg} × ${perKg} = ${ans} mg.`);
       return { kind:"Weight-based dose", unit:"mg", dp:2,
-        prompt:`${wline}. The order is ${perKg} mg/kg. What is the total dose in mg?`, ans, steps };
+        prompt:pick([`${wline}. The order is ${perKg} mg/kg. What is the total dose in mg?`,
+          `The order is ${perKg} mg/kg. ${wline}. How many mg do you give?`,
+          `${wline} and needs a drug dosed at ${perKg} mg/kg. What's the total dose (mg)?`]), ans, steps };
     },
     draw(){
       const conc = pick([1,2,4,5,10,50,100]), mult = pick([0.5,1,1.5,2,3]);
       const ordered = round(conc*mult,2), ans = round(ordered/conc,2);
       return { kind:"Volume to draw", unit:"mL", dp:2,
-        prompt:`You need to give ${ordered} mg. The vial is labeled ${conc} mg/mL. How many mL do you draw up?`,
+        prompt:pick([`You need to give ${ordered} mg. The vial is labeled ${conc} mg/mL. How many mL do you draw up?`,
+          `The vial says ${conc} mg/mL and the order is ${ordered} mg. How many mL is that?`,
+          `Order: ${ordered} mg. On hand: ${conc} mg/mL. Draw up how many mL?`,
+          `How many mL of a ${conc} mg/mL solution give you ${ordered} mg?`]),
         ans, steps:[`Formula: volume = ordered dose ÷ concentration.`,
           `= ${ordered} ÷ ${conc} = ${ans} mL.`] };
     },
@@ -182,7 +193,9 @@
       const mcgPerML = mg*1000/bagML;
       const ans = round(d*kg*60/mcgPerML,1);
       return { kind:"mcg/kg/min drip", unit:"mL/hr", dp:1,
-        prompt:`A drip has ${mg} mg in ${bagML} mL. Your ${kg} kg patient needs ${d} mcg/kg/min. Set the pump to how many mL/hr?`,
+        prompt:pick([`A drip has ${mg} mg in ${bagML} mL. Your ${kg} kg patient needs ${d} mcg/kg/min. Set the pump to how many mL/hr?`,
+          `Your ${kg} kg patient is ordered ${d} mcg/kg/min. The bag is ${mg} mg in ${bagML} mL. What mL/hr do you program?`,
+          `Order: ${d} mcg/kg/min. Patient: ${kg} kg. Mix: ${mg} mg / ${bagML} mL. Pump rate in mL/hr?`]),
         ans, steps:[`Bag concentration: ${mg} mg = ${mg*1000} mcg in ${bagML} mL → ${round(mcgPerML)} mcg/mL.`,
           `Dose per minute: ${d} mcg/kg/min × ${kg} kg = ${d*kg} mcg/min.`,
           `Per hour: ${d*kg} × 60 = ${d*kg*60} mcg/hr.`,
